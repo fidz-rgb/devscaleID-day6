@@ -4,6 +4,7 @@ import { todosTable } from "./db/schema";
 import type { todoData } from "./todos.types";
 
 
+//
 export async function getTodos() {
     const todos = await db.select().from(todosTable);
     return todos;
@@ -44,4 +45,13 @@ export async function deleteTodo(todoId: number) {
     .returning()
 
     return deleteTodo;
+}
+
+export async function completeTodo(todoId: number) {
+    const [updatedTodo] = await db
+    .update(todosTable)
+    .set({ completed: true })
+    .where(eq(todosTable.id, todoId))
+    .returning();
+    return updatedTodo;
 }

@@ -1,7 +1,13 @@
 import { eq } from "drizzle-orm";
 import { db } from "./db/client";
 import { todosTable } from "./db/schema";
-import { changeTodo, getTodo, insertTodo, listTodos, removeTodo } from "./todos.services";
+import { 
+    changeTodo, 
+    getTodo, 
+    insertTodo, 
+    listTodos, 
+    removeTodo, 
+    setTodoComplet} from "./todos.services";
 
 Bun.serve({
     port: 8000,
@@ -66,25 +72,16 @@ Bun.serve({
                 );
                 }
 
-                const [existingTodo] = await db
-                .select()
-                .from(todosTable)
-                .where(eq(todosTable.id, Number(todoId)));
-
-                if (!existingTodo) {
+                
+                const updatedTodo =await setTodoComplet(todoId);
+                if (!updatedTodo) {
                     return Response.json(
                         {error: "todo not found"},
                         {status: 404}
                     );
                 }
 
-                const [updateTodo] = await db
-                .update(todosTable)
-                .set({ completed: true })
-                .where(eq(todosTable.id, todoId))
-                .returning();
-            
-                return Response.json({data: updateTodo}, {status:200});
+                return Response.json({data: updatedTodo}, {status:200});
             },
         },
     },
